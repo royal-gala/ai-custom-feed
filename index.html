@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Strategic Monitor — Beauty x Tech</title>
+<meta name="color-scheme" content="light dark">
+
+<style>
+/* =========================================================
+   DESIGN SYSTEM — ULTRA PREMIUM EXECUTIVE
+========================================================= */
+
+:root{
+  --bg:#f4f3f1;
+  --surface:#ffffff;
+  --text:#111;
+  --muted:#666;
+  --border:#e2e2e2;
+  --accent:#C8A46A;
+  --danger:#C84C4C;
+  --success:#2E8B57;
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1114;
+    --surface:#15181c;
+    --text:#f1f1f1;
+    --muted:#9ca3af;
+    --border:#2a2e33;
+  }
+}
+
+[data-theme="dark"]{
+  --bg:#0e1114;
+  --surface:#15181c;
+  --text:#f1f1f1;
+  --muted:#9ca3af;
+  --border:#2a2e33;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  position:sticky;
+  top:0;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  padding:18px 24px;
+  z-index:1000;
+}
+
+.header-grid{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px;
+}
+
+.title{
+  font-size:20px;
+  font-weight:600;
+}
+
+.subtitle{
+  font-size:12px;
+  letter-spacing:1px;
+  color:var(--accent);
+}
+
+.controls{
+  margin-left:auto;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+input, button{
+  padding:6px 10px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--text);
+}
+
+button:hover{border-color:var(--accent);cursor:pointer}
+
+.status-bar{
+  margin-top:8px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+main{
+  max-width:1400px;
+  margin:40px auto;
+  padding:0 20px;
+}
+
+section{
+  margin-bottom:60px;
+}
+
+section h2{
+  font-size:16px;
+  border-left:4px solid var(--accent);
+  padding-left:10px;
+  margin-bottom:20px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:16px;
+}
+
+.grid{
+  display:grid;
+  gap:20px;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+}
+
+.timeline-item{
+  border-left:3px solid var(--accent);
+  padding-left:12px;
+  margin-bottom:14px;
+}
+
+.badge{
+  font-size:11px;
+  padding:2px 6px;
+  background:var(--accent);
+  margin-right:6px;
+}
+
+.list-dense{
+  font-size:13px;
+  line-height:1.5;
+}
+
+footer{
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  padding:40px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="header-grid">
+<div>
+<div class="title">AI Strategic Monitor</div>
+<div class="subtitle">Beauty x Tech — Executive Intelligence</div>
+</div>
+<div class="controls">
+<input type="search" id="searchInput" placeholder="Recherche">
+<button id="sortBtn">Tri: Date</button>
+<button id="refreshBtn">Refresh</button>
+<button id="themeToggle">Thème</button>
+<button id="exportBtn">Export</button>
+<button id="importBtn">Import</button>
+<input type="file" id="fileInput" hidden>
+</div>
+</div>
+<div class="status-bar" id="statusBar"></div>
+</header>
+
+<main id="app"></main>
+<footer>Architecture Seed / Cache / Live — GitHub Pages Compatible</footer>
+
+<!-- =========================================================
+   SEED DATA
+========================================================= -->
+<script type="application/json" id="seed-data">
+{
+  "version":"2.0",
+  "ui_config":{
+    "rss2json":"https://api.rss2json.com/v1/api.json?rss_url=",
+    "order_sections":["gpt","commerce","geo","media","beauty","china","general"],
+    "limits":{
+      "gpt":25,
+      "general":15,
+      "commerce":12,
+      "geo":12,
+      "media":12,
+      "beauty":12
+    }
+  },
+  "sources":[
+    {
+      "name":"Google AI Blog",
+      "type":"rss",
+      "url":"https://blog.google/technology/ai/rss/",
+      "category_hint":"gpt",
+      "actor_hint":"Google",
+      "tier":1,
+      "enabled":true
+    },
+    {
+      "name":"TechCrunch AI",
+      "type":"rss",
+      "url":"https://techcrunch.com/tag/artificial-intelligence/feed/",
+      "category_hint":"general",
+      "actor_hint":"Other",
+      "tier":1,
+      "enabled":true
+    },
+    {
+      "name":"The Verge AI",
+      "type":"rss",
+      "url":"https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "category_hint":"gpt",
+      "actor_hint":"Other",
+      "tier":1,
+      "enabled":true
+    },
+    {
+      "name":"VentureBeat",
+      "type":"rss",
+      "url":"https://feeds.feedburner.com/venturebeat/SZYF",
+      "category_hint":"general",
+      "actor_hint":"Other",
+      "tier":1,
+      "enabled":true
+    },
+    {
+      "name":"Wired AI",
+      "type":"rss",
+      "url":"https://www.wired.com/feed/tag/ai/latest/rss",
+      "category_hint":"general",
+      "actor_hint":"Other",
+      "tier":1,
+      "enabled":true
+    },
+    {
+      "name":"Ars Technica",
+      "type":"rss",
+      "url":"https://feeds.arstechnica.com/arstechnica/technology-lab",
+      "category_hint":"general",
+      "actor_hint":"Other",
+      "tier":2,
+      "enabled":true
+    },
+    {
+      "name":"NYT Technology",
+      "type":"rss",
+      "url":"https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+      "category_hint":"general",
+      "actor_hint":"Other",
+      "tier":2,
+      "enabled":true
+    },
+    {
+      "name":"SCMP China",
+      "type":"rss",
+      "url":"https://www.scmp.com/rss/4/feed",
+      "category_hint":"china",
+      "actor_hint":"Other",
+      "tier":1,
+      "enabled":true
+    },
+    {
+      "name":"Glossy (Fashion/Beauty)",
+      "type":"rss",
+      "url":"https://www.glossy.co/feed/",
+      "category_hint":"beauty",
+      "actor_hint":"Other",
+      "tier":1,
+      "enabled":true
+    },
+    {
+      "name":"Beauty Independent",
+      "type":"rss",
+      "url":"https://www.beautyindependent.com/feed/",
+      "category_hint":"beauty",
+      "actor_hint":"Other",
+      "tier":1,
+      "enabled":true
+    }
+  ],
+  "taxonomy":{
+    "actors":{
+      "OpenAI":["openai","gpt"],
+      "Google":["google","gemini"],
+      "Anthropic":["anthropic","claude"],
+      "Mistral":["mistral"]
+    },
+    "categories":{
+      "beauty":["beauty","cosmetics","lvmh","sephora","skincare","makeup","fragrance","perfume","loreal","glossy","fashion"],
+      "china":["china","beijing","shanghai","chinese","shenzhen","hong kong","huawei","baidu","alibaba","tencent","bytedance"],
+      "commerce":["commerce","retail","shopping","ads","e-commerce","marketplace","shopify","amazon"],
+      "geo":["regulation","eu","search","seo","law","antitrust","gdpr","copyright","congress","legislation"],
+      "media":["publisher","media","creator","advertising","ad tech","streaming","news media","journalism"]
+    }
+  },
+  "manual_items":[]
+}
+</script>
+
+<script>
+/* =========================================================
+   APP — SINGLE SCRIPT BLOCK
+========================================================= */
+
+/* ================================
+   STATE
+================================ */
+var STATE = {
+  seed: null,
+  cache: { items: [], fetched_at: null, source_status: {} },
+  items: [],
+  filtered: [],
+  sort: "date"
+};
+
+/* ================================
+   LOADERS & CACHE
+================================ */
+function loadSeedData() {
+  STATE.seed = JSON.parse(document.getElementById("seed-data").textContent);
+}
+function loadCache() {
+  var c = localStorage.getItem("ai_cache");
+  if (c) STATE.cache = JSON.parse(c);
+  else STATE.cache = { items: [], fetched_at: null, source_status: {} };
+}
+function saveCache() {
+  localStorage.setItem("ai_cache", JSON.stringify({
+    items: STATE.items,
+    fetched_at: new Date().toISOString(),
+    source_status: STATE.cache.source_status
+  }));
+}
+
+/* ================================
+   FETCH LIVE (via rss2json API)
+================================ */
+async function fetchViaRss2Json(feedUrl) {
+  var endpoint = STATE.seed.ui_config.rss2json;
+  var controller = new AbortController();
+  var timer = setTimeout(function() { controller.abort(); }, 12000);
+  var res = await fetch(endpoint + encodeURIComponent(feedUrl), { signal: controller.signal });
+  clearTimeout(timer);
+  if (!res.ok) throw new Error("rss2json returned " + res.status);
+  var data = await res.json();
+  if (data.status !== "ok") throw new Error("rss2json status: " + data.status);
+  return data.items || [];
+}
+
+function rss2jsonItemToNormalized(item, meta) {
+  return normalizeItem({
+    title: item.title || "",
+    summary: item.description || item.content || "",
+    date_published: item.pubDate || "",
+    url: item.link || item.guid || ""
+  }, meta);
+}
+
+async function fetchAllSources() {
+  var sources = STATE.seed.sources.filter(function(s) { return s.enabled; });
+  var results = [];
+  for (var idx = 0; idx < sources.length; idx++) {
+    var s = sources[idx];
+    try {
+      var rawItems = await fetchViaRss2Json(s.url);
+      var items = rawItems.map(function(ri) { return rss2jsonItemToNormalized(ri, s); });
+      results.push.apply(results, items);
+      STATE.cache.source_status[s.name] = "OK (" + items.length + ")";
+    } catch (e) {
+      console.warn("Source fail:", s.name, e);
+      STATE.cache.source_status[s.name] = "FAIL";
+    }
+  }
+  return results;
+}
+
+/* ================================
+   PARSERS
+================================ */
+function parseRSS(xmlText, meta) {
+  var xml = new DOMParser().parseFromString(xmlText, "text/xml");
+  if (xml.querySelector("parsererror")) return [];
+  var items = Array.from(xml.querySelectorAll("item"));
+  return items.map(function(i) {
+    return normalizeItem({
+      title: i.querySelector("title") ? i.querySelector("title").textContent : "",
+      summary: i.querySelector("description") ? i.querySelector("description").textContent : "",
+      date_published: i.querySelector("pubDate") ? i.querySelector("pubDate").textContent : "",
+      url: i.querySelector("link") ? i.querySelector("link").textContent : ""
+    }, meta);
+  });
+}
+
+function parseAtom(xmlText, meta) {
+  var xml = new DOMParser().parseFromString(xmlText, "text/xml");
+  if (xml.querySelector("parsererror")) return [];
+  var items = Array.from(xml.querySelectorAll("entry"));
+  return items.map(function(i) {
+    var linkEl = i.querySelector("link");
+    return normalizeItem({
+      title: i.querySelector("title") ? i.querySelector("title").textContent : "",
+      summary: (i.querySelector("summary") || i.querySelector("content") || {}).textContent || "",
+      date_published: i.querySelector("updated") ? i.querySelector("updated").textContent : "",
+      url: linkEl ? (linkEl.getAttribute("href") || linkEl.textContent) : ""
+    }, meta);
+  });
+}
+
+function parseJSON(jsonText, meta) {
+  try {
+    var data = JSON.parse(jsonText);
+    if (!Array.isArray(data)) return [];
+    return data.map(function(i) {
+      return normalizeItem({
+        title: i.title,
+        summary: i.summary,
+        date_published: i.date,
+        url: i.url
+      }, meta);
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+/* ================================
+   NORMALIZE & SCORING
+================================ */
+function normalizeItem(raw, meta) {
+  var id = btoa(unescape(encodeURIComponent((raw.url || "") + (raw.title || "") + (raw.date_published || "")))).slice(0, 24);
+  var item = {
+    id: id,
+    title: raw.title || "",
+    summary: (raw.summary || "").replace(/<[^>]+>/g, "").slice(0, 250),
+    content: "",
+    date_published: new Date(raw.date_published || Date.now()).toISOString(),
+    source_name: meta.name,
+    source_url: meta.url,
+    url: raw.url || "#",
+    actor: meta.actor_hint || "Other",
+    category: meta.category_hint || "general",
+    tags: [],
+    importance: 0,
+    image: null
+  };
+  item.importance = scoreItem(item, meta);
+  item.category = categorizeItem(item, STATE.seed.taxonomy);
+  return item;
+}
+
+function dedupeItems(items) {
+  var map = new Map();
+  items.forEach(function(i) {
+    var key = i.url || i.title.toLowerCase();
+    if (!map.has(key)) map.set(key, i);
+  });
+  return Array.from(map.values());
+}
+
+function scoreItem(item, meta) {
+  var score = 50;
+  var txt = (item.title + " " + item.summary).toLowerCase();
+  if (/launch|release|api|model|partnership/.test(txt)) score += 20;
+  if (/openai|google|anthropic|mistral/.test(txt)) score += 15;
+  if (meta.tier === 1) score += 10;
+  return Math.min(score, 100);
+}
+
+function categorizeItem(item, taxonomy) {
+  var txt = (item.title + " " + item.summary).toLowerCase();
+  for (var cat in taxonomy.categories) {
+    var keywords = taxonomy.categories[cat];
+    for (var k = 0; k < keywords.length; k++) {
+      if (txt.includes(keywords[k])) {
+        item.category = cat;
+        return cat;
+      }
+    }
+  }
+  for (var actor in taxonomy.actors) {
+    var akeywords = taxonomy.actors[actor];
+    for (var a = 0; a < akeywords.length; a++) {
+      if (txt.includes(akeywords[a])) {
+        item.actor = actor;
+      }
+    }
+  }
+  return item.category;
+}
+
+/* ================================
+   FILTERS & SORT
+================================ */
+function applyFiltersAndSort() {
+  var items = STATE.items.slice();
+  var q = document.getElementById("searchInput").value.toLowerCase();
+  if (q) {
+    items = items.filter(function(i) {
+      return (i.title + i.summary + i.actor).toLowerCase().includes(q);
+    });
+  }
+  if (STATE.sort === "date") {
+    items.sort(function(a, b) { return new Date(b.date_published) - new Date(a.date_published); });
+  } else {
+    items.sort(function(a, b) { return b.importance - a.importance; });
+  }
+  STATE.filtered = items;
+}
+
+/* ================================
+   IMPORT & EXPORT
+================================ */
+function exportJSON() {
+  var blob = new Blob([JSON.stringify(STATE.items, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ai_dashboard_export.json";
+  a.click();
+}
+
+function importJSON(file) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      STATE.items = dedupeItems(Array.isArray(data) ? data : []);
+      saveCache();
+      renderApp();
+    } catch (err) {
+      alert("Import error: invalid JSON file");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================================
+   RENDER — 7 SECTIONS
+================================ */
+function renderApp() {
+  applyFiltersAndSort();
+  var app = document.getElementById("app");
+  app.innerHTML = "";
+
+  app.appendChild(renderSectionGPT());
+  app.appendChild(renderSectionCommerce());
+  app.appendChild(renderSectionGeo());
+  app.appendChild(renderSectionMedia());
+  app.appendChild(renderSectionBeauty());
+  app.appendChild(renderSectionChina());
+  app.appendChild(renderSectionGeneral());
+
+  var sb = document.getElementById("statusBar");
+  sb.textContent = "Dernière mise à jour : " + (STATE.cache.fetched_at ? new Date(STATE.cache.fetched_at).toLocaleString() : "Seed");
+  var statusParts = Object.keys(STATE.cache.source_status).map(function(k) {
+    return k + ": " + STATE.cache.source_status[k];
+  });
+  if (statusParts.length) sb.textContent += " | Sources : " + statusParts.join(" | ");
+}
+
+/* Section 1 — GPT synthèse factuelle */
+function renderSectionGPT() {
+  var sec = document.createElement("section");
+  sec.innerHTML = "<h2>Synthèse GPT (7 jours)</h2>";
+  var week = Date.now() - 7 * 86400000;
+  var gptItems = STATE.filtered.filter(function(i) {
+    return i.category === "gpt" && new Date(i.date_published) > week;
+  });
+  var summary = document.createElement("div");
+  summary.className = "card";
+  if (gptItems.length === 0) {
+    summary.textContent = "Aucune information GPT récente disponible.";
+  } else {
+    summary.innerHTML = gptItems.map(function(i) {
+      return '<strong>' + linkedTitle(i) + '</strong> — ' + escHtml(i.actor) + ', ' + new Date(i.date_published).toLocaleDateString();
+    }).join("<br>");
+  }
+  sec.appendChild(summary);
+  return sec;
+}
+
+/* Section 2 — Commerce */
+function renderSectionCommerce() {
+  var sec = document.createElement("section");
+  sec.innerHTML = "<h2>Commerce — Situation à date</h2>";
+  var grid = document.createElement("div");
+  grid.className = "grid";
+  var commerceItems = STATE.filtered.filter(function(i) { return i.category === "commerce"; });
+  var actors = uniqueActors(commerceItems);
+  actors.forEach(function(actor) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h3>" + escHtml(actor) + "</h3>";
+    var lines = commerceItems.filter(function(i) { return i.actor === actor; })
+      .map(function(i) { return "- " + linkedTitle(i) + " (" + new Date(i.date_published).toLocaleDateString() + ")"; }).join("<br>");
+    card.innerHTML += '<div class="list-dense">' + (lines || "Aucune info") + '</div>';
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  return sec;
+}
+
+/* Section 3 — GEO */
+function renderSectionGeo() {
+  var sec = document.createElement("section");
+  sec.innerHTML = "<h2>GEO / Régulation / Search</h2>";
+  var grid = document.createElement("div");
+  grid.className = "grid";
+  var geoItems = STATE.filtered.filter(function(i) { return i.category === "geo"; });
+  var actors = uniqueActors(geoItems);
+  actors.forEach(function(actor) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h3>" + escHtml(actor) + "</h3>";
+    var lines = geoItems.filter(function(i) { return i.actor === actor; })
+      .map(function(i) { return "- " + linkedTitle(i) + " (" + new Date(i.date_published).toLocaleDateString() + ")"; }).join("<br>");
+    card.innerHTML += '<div class="list-dense">' + (lines || "Aucune info") + '</div>';
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  return sec;
+}
+
+/* Section 4 — Media */
+function renderSectionMedia() {
+  var sec = document.createElement("section");
+  sec.innerHTML = "<h2>Media / Publisher / Ads</h2>";
+  var grid = document.createElement("div");
+  grid.className = "grid";
+  var mediaItems = STATE.filtered.filter(function(i) { return i.category === "media"; });
+  mediaItems.forEach(function(i) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h3>" + escHtml(i.actor) + "</h3><strong>" + linkedTitle(i) + "</strong><br>" + escHtml(i.summary);
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  return sec;
+}
+
+/* Section 5 — Beauty Watch */
+function renderSectionBeauty() {
+  var sec = document.createElement("section");
+  sec.innerHTML = "<h2>Beauty Watch (90 jours)</h2>";
+  var grid = document.createElement("div");
+  grid.className = "grid";
+  var beautyItems = STATE.filtered.filter(function(i) { return i.category === "beauty"; });
+  beautyItems.forEach(function(i) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<strong>" + linkedTitle(i) + "</strong><br>" + escHtml(i.actor) + "<br>" + escHtml(i.summary);
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  return sec;
+}
+
+/* Section 6 — China Focus */
+function renderSectionChina() {
+  var sec = document.createElement("section");
+  sec.innerHTML = "<h2>China Focus</h2>";
+  var grid = document.createElement("div");
+  grid.className = "grid";
+  var chinaItems = STATE.filtered.filter(function(i) { return i.category === "china"; });
+  chinaItems.forEach(function(i) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<strong>" + linkedTitle(i) + "</strong><br>" + escHtml(i.actor) + "<br>" + escHtml(i.summary);
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  return sec;
+}
+
+/* Section 7 — Grandes annonces IA */
+function renderSectionGeneral() {
+  var sec = document.createElement("section");
+  sec.innerHTML = "<h2>Grandes annonces IA</h2>";
+  var grid = document.createElement("div");
+  grid.className = "grid";
+  var limit = STATE.seed.ui_config.limits.general || 15;
+  var generalItems = STATE.filtered.filter(function(i) { return i.category === "general"; }).slice(0, limit);
+  generalItems.forEach(function(i) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<strong>" + linkedTitle(i) + "</strong><br>" + escHtml(i.summary);
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  return sec;
+}
+
+/* ================================
+   HELPERS
+================================ */
+function escHtml(str) {
+  var d = document.createElement("div");
+  d.textContent = str || "";
+  return d.innerHTML;
+}
+
+function linkedTitle(item) {
+  var safe = escHtml(item.title);
+  if (item.url && item.url !== "#") {
+    return '<a href="' + escHtml(item.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">' + safe + '</a>';
+  }
+  return safe;
+}
+
+function uniqueActors(items) {
+  var seen = {};
+  var result = [];
+  items.forEach(function(i) {
+    if (!seen[i.actor]) { seen[i.actor] = true; result.push(i.actor); }
+  });
+  return result;
+}
+
+/* ================================
+   USER INTERACTIONS
+================================ */
+document.getElementById("refreshBtn").onclick = async function() {
+  document.getElementById("statusBar").textContent = "Fetching sources...";
+  var live = await fetchAllSources();
+  STATE.items = dedupeItems([].concat(STATE.seed.manual_items, live));
+  saveCache();
+  renderApp();
+};
+
+document.getElementById("sortBtn").onclick = function() {
+  STATE.sort = STATE.sort === "date" ? "importance" : "date";
+  document.getElementById("sortBtn").textContent = "Tri: " + (STATE.sort === "date" ? "Date" : "Importance");
+  renderApp();
+};
+
+document.getElementById("themeToggle").onclick = function() {
+  var cur = document.documentElement.getAttribute("data-theme");
+  if (cur === "dark") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+};
+
+document.getElementById("exportBtn").onclick = exportJSON;
+document.getElementById("importBtn").onclick = function() { document.getElementById("fileInput").click(); };
+document.getElementById("fileInput").onchange = function(e) {
+  if (e.target.files[0]) importJSON(e.target.files[0]);
+};
+document.getElementById("searchInput").oninput = function() { renderApp(); };
+
+/* ================================
+   INITIALIZATION
+================================ */
+window.addEventListener("load", async function() {
+  loadSeedData();
+  loadCache();
+
+  // Start with manual items + any cached items
+  STATE.items = STATE.seed.manual_items.slice();
+  if (STATE.cache.items && STATE.cache.items.length) {
+    STATE.items = dedupeItems([].concat(STATE.items, STATE.cache.items));
+  }
+  renderApp();
+
+  // Live fetch
+  try {
+    var live = await fetchAllSources();
+    STATE.items = dedupeItems([].concat(STATE.seed.manual_items, live));
+    saveCache();
+    renderApp();
+  } catch (e) {
+    document.getElementById("statusBar").textContent = "Live fetch indisponible — affichage cache/seed";
+    console.warn(e);
+  }
+});
+</script>
+</body>
+</html>
